@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getMe, unpublishPackage } from "@/lib/api";
+import { getMe, unpublishPackage, fmtVersion } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { Package } from "@/lib/types";
 
@@ -101,7 +101,7 @@ export default function DashboardPage() {
                     {pkg.title}
                   </Link>
                   <p className="font-mono text-xs text-slate-400 mt-0.5 truncate">
-                    {pkg.id} <span className="text-slate-300">·</span> v{pkg.version}
+                    {pkg.id} <span className="text-slate-300">·</span> {fmtVersion(pkg.version)}
                   </p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">

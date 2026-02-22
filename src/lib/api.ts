@@ -96,6 +96,11 @@ export async function register(username: string, password: string): Promise<void
 // Helpers
 // ---------------------------------------------------------------------------
 
+/** Prefix version with "v" only for numeric semver/date versions, not "latest" etc. */
+export function fmtVersion(v: string): string {
+  return /^\d/.test(v) ? `v${v}` : v;
+}
+
 export function fmtSize(n?: number): string {
   if (n == null) return "—";
   const units = ["B", "KB", "MB", "GB", "TB"];

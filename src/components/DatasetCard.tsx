@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { fmtVersion } from "@/lib/api";
 import type { Package } from "@/lib/types";
 
 export default function DatasetCard({ pkg }: { pkg: Package }) {
@@ -22,7 +23,7 @@ export default function DatasetCard({ pkg }: { pkg: Package }) {
       <div className="flex items-center gap-2 text-xs text-slate-400 flex-wrap">
         <span>{pkg.publisher.name}</span>
         <span>·</span>
-        <span>v{pkg.version}</span>
+        <span>{fmtVersion(pkg.version)}</span>
         <span>·</span>
         <span>
           {pkg.sources.length} source{pkg.sources.length !== 1 ? "s" : ""}

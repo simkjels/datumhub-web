@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getPackageVersions } from "@/lib/api";
+import { getPackageVersions, fmtVersion } from "@/lib/api";
 import SourcesTable from "@/components/SourcesTable";
 import CopySnippet from "@/components/CopySnippet";
 import type { Metadata } from "next";
@@ -64,7 +64,7 @@ export default async function DatasetPage({ params }: { params: Promise<Params> 
             )}
           </span>
           <span>
-            <span className="font-medium text-slate-700">Version </span>v{pkg.version}
+            <span className="font-medium text-slate-700">Version </span>{fmtVersion(pkg.version)}
           </span>
           {pkg.license && (
             <span>
@@ -136,7 +136,7 @@ export default async function DatasetPage({ params }: { params: Promise<Params> 
                     : "bg-white text-slate-600 border-slate-200"
                 }`}
               >
-                v{v.version}
+                {fmtVersion(v.version)}
                 {i === 0 && <span className="text-[0.65rem] ml-1.5 font-normal opacity-70">latest</span>}
               </span>
             ))}
