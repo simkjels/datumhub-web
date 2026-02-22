@@ -59,7 +59,7 @@ export default function RegisterPage() {
               required
               autoFocus
               autoComplete="username"
-              placeholder="e.g. simkjels"
+              placeholder="e.g. janedoe"
               className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
             />
             <p className="text-xs text-slate-400 mt-1">2–30 lowercase letters, digits, hyphens, or underscores</p>

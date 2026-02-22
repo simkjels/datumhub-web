@@ -75,8 +75,8 @@ export default function DashboardPage() {
         <p className="text-slate-400 mb-3 text-xs font-semibold uppercase tracking-wide">Publish a new dataset</p>
         <div className="space-y-1.5 font-mono text-slate-300 text-xs">
           <p><span className="text-blue-400">$</span> datum add https://example.com/data.csv --id you/namespace/dataset --title &quot;My Data&quot; --publisher &quot;You&quot; --version 1.0.0</p>
-          <p><span className="text-blue-400">$</span> datum login https://datumhub.fly.dev</p>
-          <p><span className="text-blue-400">$</span> datum publish --registry https://datumhub.fly.dev</p>
+          <p><span className="text-blue-400">$</span> datum login https://datumhub.org</p>
+          <p><span className="text-blue-400">$</span> datum publish --registry https://datumhub.org</p>
         </div>
       </div>
 

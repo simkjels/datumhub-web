@@ -15,7 +15,7 @@ export default function NavBar() {
   }
 
   return (
-    <nav className="bg-slate-900 h-13 flex items-center px-6 gap-6 shrink-0">
+    <nav className="bg-slate-900 text-slate-50 h-13 flex items-center px-6 gap-6 shrink-0">
       <Link href="/" className="font-bold text-[1.05rem] text-slate-50 tracking-tight mr-auto hover:no-underline">
         Datum<span className="text-blue-400">Hub</span>
       </Link>
@@ -28,7 +28,7 @@ export default function NavBar() {
       </Link>
 
       <a
-        href="https://datumhub.fly.dev/docs"
+        href="https://datumhub.org/docs"
         target="_blank"
         rel="noopener noreferrer"
         className="text-sm text-slate-400 hover:text-slate-200 transition-colors"

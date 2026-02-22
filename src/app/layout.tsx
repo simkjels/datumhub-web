@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="flex-1">{children}</main>
           <footer className="text-center py-6 text-xs text-slate-400 border-t border-slate-200 bg-white">
             Open datasets, open source ·{" "}
-            <a href="https://datumhub.fly.dev/docs" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 transition-colors">
+            <a href="https://datumhub.org/docs" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 transition-colors">
               API docs
             </a>
           </footer>

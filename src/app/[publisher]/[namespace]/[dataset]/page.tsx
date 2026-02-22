@@ -31,7 +31,7 @@ export default async function DatasetPage({ params }: { params: Promise<Params> 
   const { id, versions } = result;
   const pkg = versions[0]; // latest
 
-  const pullCmd = `datum pull ${id}:${pkg.version} --registry https://datumhub.fly.dev`;
+  const pullCmd = `datum pull ${id}:${pkg.version} --registry https://datumhub.org`;
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-10">

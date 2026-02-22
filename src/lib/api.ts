@@ -1,6 +1,6 @@
 import type { Package, PackageList, PackageVersionList, UserProfile } from "@/lib/types";
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "https://datumhub.fly.dev";
+const API = process.env.NEXT_PUBLIC_API_URL ?? "https://datumhub.org";
 
 async function apiFetch<T>(path: string, opts?: RequestInit): Promise<T> {
   const res = await fetch(`${API}${path}`, {
