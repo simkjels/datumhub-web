@@ -3,6 +3,8 @@ import Link from "next/link";
 import { getPackageVersions, fmtVersion } from "@/lib/api";
 import SourcesTable from "@/components/SourcesTable";
 import CopySnippet from "@/components/CopySnippet";
+import { Breadcrumb } from "@/components/Breadcrumb";
+import { FormatBadge } from "@/components/FormatBadge";
 import type { Metadata } from "next";
 
 type Params = { publisher: string; namespace: string; dataset: string };
@@ -12,7 +14,12 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   try {
     const { versions } = await getPackageVersions(publisher, namespace, dataset);
     const pkg = versions[0];
-    return { title: `${pkg.title} — DatumHub`, description: pkg.description };
+    const description = pkg.description ?? `${pkg.sources.length} data source${pkg.sources.length !== 1 ? "s" : ""}`;
+    return {
+      title: `${pkg.title} — DatumHub`,
+      description,
+      openGraph: { title: pkg.title, description, type: "article" },
+    };
   } catch {
     return { title: "Dataset — DatumHub" };
   }
@@ -29,58 +36,83 @@ export default async function DatasetPage({ params }: { params: Promise<Params> 
   }
 
   const { id, versions } = result;
-  const pkg = versions[0]; // latest
-
-  const pullCmd = `datum pull ${id}:${pkg.version} --registry https://datumhub.org`;
+  const pkg = versions[0];
+  const allVersions = versions.map((v) => v.version);
+  const formats = [...new Set(pkg.sources.map((s) => s.format.toLowerCase()))];
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-10">
-      {/* Back */}
-      <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-blue-600 transition-colors mb-6">
-        ← Browse all datasets
-      </Link>
+      <div className="mb-6">
+        <Breadcrumb
+          crumbs={[
+            { label: publisher, href: `/${publisher}` },
+            { label: namespace, href: `/${publisher}/${namespace}` },
+            { label: dataset },
+          ]}
+        />
+      </div>
 
       {/* Header */}
       <div className="mb-8">
-        <p className="font-mono text-sm text-blue-600 mb-2">{id}</p>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 mb-3 leading-snug">
+        <h1
+          className="text-2xl font-bold tracking-tight mb-3 leading-snug"
+          style={{ color: "var(--color-text)" }}
+        >
           {pkg.title}
         </h1>
         {pkg.description && (
-          <p className="text-slate-600 leading-relaxed mb-4">{pkg.description}</p>
+          <p className="leading-relaxed mb-4" style={{ color: "var(--color-text-muted)" }}>
+            {pkg.description}
+          </p>
         )}
 
-        <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-500 mb-4">
+        {/* Meta row */}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm mb-4" style={{ color: "var(--color-text-muted)" }}>
           <span>
-            <span className="font-medium text-slate-700">Publisher </span>
+            <span className="font-medium" style={{ color: "var(--color-text)" }}>Publisher </span>
             {pkg.publisher.url ? (
-              <a href={pkg.publisher.url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+              <a
+                href={pkg.publisher.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:underline"
+                style={{ color: "var(--color-accent)" }}
+              >
                 {pkg.publisher.name}
               </a>
             ) : (
-              <Link href={`/users/${pkg.owner}`} className="text-blue-600 hover:underline">
+              <Link
+                href={`/${publisher}`}
+                className="hover:underline"
+                style={{ color: "var(--color-accent)" }}
+              >
                 {pkg.publisher.name}
               </Link>
             )}
           </span>
           <span>
-            <span className="font-medium text-slate-700">Version </span>{fmtVersion(pkg.version)}
-          </span>
-          {pkg.license && (
-            <span>
-              <span className="font-medium text-slate-700">License </span>{pkg.license}
-            </span>
-          )}
-          <span>
-            <span className="font-medium text-slate-700">Published by </span>
-            <Link href={`/users/${pkg.owner}`} className="text-blue-600 hover:underline">
-              {pkg.owner}
-            </Link>
+            <span className="font-medium" style={{ color: "var(--color-text)" }}>Version </span>
+            {fmtVersion(pkg.version)}
           </span>
           <span>
-            <span className="font-medium text-slate-700">Updated </span>
+            <span className="font-medium" style={{ color: "var(--color-text)" }}>Updated </span>
             {pkg.published_at.slice(0, 10)}
           </span>
+          <span className="flex items-center gap-1.5">
+            {formats.map((f) => <FormatBadge key={f} format={f} />)}
+          </span>
+          {pkg.license && (
+            <span
+              className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium"
+              style={{
+                backgroundColor: "rgba(15,123,15,0.06)",
+                color: "var(--color-success)",
+                border: "1px solid rgba(15,123,15,0.18)",
+              }}
+            >
+              {pkg.license}
+            </span>
+          )}
         </div>
 
         {pkg.tags && pkg.tags.length > 0 && (
@@ -88,10 +120,15 @@ export default async function DatasetPage({ params }: { params: Promise<Params> 
             {pkg.tags.map((tag) => (
               <Link
                 key={tag}
-                href={`/?q=${encodeURIComponent(tag)}`}
-                className="inline-block bg-blue-50 text-blue-700 text-xs font-medium px-2.5 py-0.5 rounded-full border border-blue-100 hover:bg-blue-100 transition-colors"
+                href={`/tags/${encodeURIComponent(tag)}`}
+                className="inline-block text-xs font-medium px-2.5 py-0.5 rounded-full transition-colors hover:opacity-80"
+                style={{
+                  backgroundColor: "var(--color-accent-bg)",
+                  color: "var(--color-accent-text)",
+                  border: "1px solid var(--color-accent)",
+                }}
               >
-                {tag}
+                #{tag}
               </Link>
             ))}
           </div>
@@ -100,13 +137,29 @@ export default async function DatasetPage({ params }: { params: Promise<Params> 
 
       {/* Download */}
       <section className="mb-8">
-        <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wide mb-3">
+        <h2
+          className="text-sm font-semibold uppercase tracking-wide mb-3"
+          style={{ color: "var(--color-text)" }}
+        >
           Download with datum CLI
         </h2>
-        <CopySnippet text={pullCmd} />
-        <p className="text-xs text-slate-400 mt-2">
-          Files land in <code className="bg-slate-100 px-1 rounded">./{ dataset}/</code> ·{" "}
-          <a href="https://github.com/simkjels/datum" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 transition-colors">
+        <CopySnippet id={id} version={pkg.version} allVersions={allVersions} />
+        <p className="text-xs mt-2" style={{ color: "var(--color-text-subtle)" }}>
+          Files land in{" "}
+          <code
+            className="px-1 rounded font-mono"
+            style={{ backgroundColor: "var(--color-surface-raised)", color: "var(--color-text)" }}
+          >
+            ./{dataset}/
+          </code>{" "}
+          ·{" "}
+          <a
+            href="https://github.com/simkjels/datum"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:underline transition-colors"
+            style={{ color: "var(--color-accent)" }}
+          >
             Install datum CLI
           </a>
         </p>
@@ -114,7 +167,10 @@ export default async function DatasetPage({ params }: { params: Promise<Params> 
 
       {/* Sources */}
       <section className="mb-8">
-        <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wide mb-3">
+        <h2
+          className="text-sm font-semibold uppercase tracking-wide mb-3"
+          style={{ color: "var(--color-text)" }}
+        >
           Data sources ({pkg.sources.length})
         </h2>
         <SourcesTable sources={pkg.sources} />
@@ -123,21 +179,36 @@ export default async function DatasetPage({ params }: { params: Promise<Params> 
       {/* Version history */}
       {versions.length > 1 && (
         <section>
-          <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wide mb-3">
+          <h2
+            className="text-sm font-semibold uppercase tracking-wide mb-3"
+            style={{ color: "var(--color-text)" }}
+          >
             Version history
           </h2>
           <div className="flex flex-wrap gap-2">
             {versions.map((v, i) => (
               <span
                 key={v.version}
-                className={`font-mono text-sm px-3 py-1 rounded-lg border ${
+                className="font-mono text-sm px-3 py-1 rounded-lg"
+                style={
                   i === 0
-                    ? "bg-blue-50 text-blue-700 border-blue-200 font-semibold"
-                    : "bg-white text-slate-600 border-slate-200"
-                }`}
+                    ? {
+                        backgroundColor: "var(--color-accent)",
+                        color: "#ffffff",
+                        border: "1px solid var(--color-accent)",
+                        fontWeight: 600,
+                      }
+                    : {
+                        backgroundColor: "var(--color-surface)",
+                        color: "var(--color-text-muted)",
+                        border: "1px solid var(--color-border)",
+                      }
+                }
               >
                 {fmtVersion(v.version)}
-                {i === 0 && <span className="text-[0.65rem] ml-1.5 font-normal opacity-70">latest</span>}
+                {i === 0 && (
+                  <span className="text-[0.65rem] ml-1.5 font-normal opacity-80">latest</span>
+                )}
               </span>
             ))}
           </div>

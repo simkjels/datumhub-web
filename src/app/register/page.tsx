@@ -27,7 +27,7 @@ export default function RegisterPage() {
       await register(username, password);
       const token = await login(username, password);
       saveAuth(token, username);
-      router.push("/dashboard");
+      router.push("/me");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Registration failed");
     } finally {
@@ -39,19 +39,39 @@ export default function RegisterPage() {
     <div className="min-h-[70vh] flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-slate-900">Create an account</h1>
-          <p className="text-sm text-slate-500 mt-1">Start publishing open datasets</p>
+          <h1 className="text-2xl font-bold" style={{ color: "var(--color-text)" }}>
+            Create an account
+          </h1>
+          <p className="text-sm mt-1" style={{ color: "var(--color-text-muted)" }}>
+            Start publishing open datasets
+          </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm space-y-5">
+        <form
+          onSubmit={handleSubmit}
+          className="rounded-xl p-8 space-y-5"
+          style={{
+            backgroundColor: "var(--color-surface)",
+            border: "1px solid var(--color-border)",
+          }}
+        >
           {error && (
-            <div className="bg-red-50 text-red-700 text-sm px-4 py-3 rounded-lg border border-red-200">
+            <div
+              className="text-sm px-4 py-3 rounded-lg"
+              style={{
+                backgroundColor: "rgba(235,87,87,0.06)",
+                color: "var(--color-error)",
+                border: "1px solid rgba(235,87,87,0.18)",
+              }}
+            >
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Username</label>
+            <label className="block text-sm font-medium mb-1.5" style={{ color: "var(--color-text)" }}>
+              Username
+            </label>
             <input
               type="text"
               value={username}
@@ -60,48 +80,82 @@ export default function RegisterPage() {
               autoFocus
               autoComplete="username"
               placeholder="e.g. janedoe"
-              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
+              className="w-full px-3.5 py-2.5 rounded-lg text-sm outline-none transition-all"
+              style={{
+                backgroundColor: "var(--color-surface-raised)",
+                border: "1px solid var(--color-border)",
+                color: "var(--color-text)",
+              }}
+              onFocus={(e) => (e.currentTarget.style.borderColor = "var(--color-accent)")}
+              onBlur={(e) => (e.currentTarget.style.borderColor = "var(--color-border)")}
             />
-            <p className="text-xs text-slate-400 mt-1">2–30 lowercase letters, digits, hyphens, or underscores</p>
+            <p className="text-xs mt-1" style={{ color: "var(--color-text-subtle)" }}>
+              2–30 lowercase letters, digits, hyphens, or underscores
+            </p>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+            <label className="block text-sm font-medium mb-1.5" style={{ color: "var(--color-text)" }}>
+              Password
+            </label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="new-password"
-              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
+              className="w-full px-3.5 py-2.5 rounded-lg text-sm outline-none transition-all"
+              style={{
+                backgroundColor: "var(--color-surface-raised)",
+                border: "1px solid var(--color-border)",
+                color: "var(--color-text)",
+              }}
+              onFocus={(e) => (e.currentTarget.style.borderColor = "var(--color-accent)")}
+              onBlur={(e) => (e.currentTarget.style.borderColor = "var(--color-border)")}
             />
-            <p className="text-xs text-slate-400 mt-1">At least 8 characters</p>
+            <p className="text-xs mt-1" style={{ color: "var(--color-text-subtle)" }}>
+              At least 8 characters
+            </p>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Confirm password</label>
+            <label className="block text-sm font-medium mb-1.5" style={{ color: "var(--color-text)" }}>
+              Confirm password
+            </label>
             <input
               type="password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               required
               autoComplete="new-password"
-              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
+              className="w-full px-3.5 py-2.5 rounded-lg text-sm outline-none transition-all"
+              style={{
+                backgroundColor: "var(--color-surface-raised)",
+                border: "1px solid var(--color-border)",
+                color: "var(--color-text)",
+              }}
+              onFocus={(e) => (e.currentTarget.style.borderColor = "var(--color-accent)")}
+              onBlur={(e) => (e.currentTarget.style.borderColor = "var(--color-border)")}
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white rounded-lg text-sm font-semibold transition-colors cursor-pointer"
+            className="w-full py-2.5 rounded-lg text-sm font-semibold transition-opacity cursor-pointer"
+            style={{
+              backgroundColor: "var(--color-accent)",
+              color: "#ffffff",
+              opacity: loading ? 0.6 : 1,
+            }}
           >
             {loading ? "Creating account…" : "Create account"}
           </button>
         </form>
 
-        <p className="text-center text-sm text-slate-500 mt-5">
+        <p className="text-center text-sm mt-5" style={{ color: "var(--color-text-muted)" }}>
           Already have an account?{" "}
-          <Link href="/login" className="text-blue-600 font-medium hover:underline">
+          <Link href="/login" className="font-medium hover:underline" style={{ color: "var(--color-accent)" }}>
             Log in
           </Link>
         </p>

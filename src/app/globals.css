@@ -5,6 +5,140 @@
   --font-mono: var(--font-geist-mono);
 }
 
-* { box-sizing: border-box; }
-a { text-decoration: none; }
-a:hover { text-decoration: none; }
+/* ─── Light (Notion-inspired) ────────────────────────────────────────────── */
+:root {
+  --color-bg:             #ffffff;
+  --color-surface:        #ffffff;
+  --color-surface-raised: #f7f7f5;
+  --color-surface-alpha:  rgba(255,255,255,0.92);
+  --color-border:         #e3e3e0;
+  --color-border-hover:   #cfcfcc;
+
+  --color-text:           #37352f;
+  --color-text-muted:     #787774;
+  --color-text-subtle:    #b4b4b0;
+
+  --color-accent:         #2383e2;
+  --color-accent-hover:   #1b6ec2;
+  --color-accent-bg:      rgba(35,131,226,0.06);
+  --color-accent-text:    #1b6ec2;
+
+  --color-success:        #0f7b0f;
+  --color-warning:        #c29243;
+  --color-error:          #eb5757;
+
+  /* Format badge tokens */
+  --format-csv-bg:         rgba(15,123,15,0.06);
+  --format-csv-text:       #0f7b0f;
+  --format-csv-border:     rgba(15,123,15,0.16);
+
+  --format-parquet-bg:     rgba(113,82,186,0.06);
+  --format-parquet-text:   #6940a5;
+  --format-parquet-border: rgba(113,82,186,0.16);
+
+  --format-json-bg:        rgba(217,115,13,0.06);
+  --format-json-text:      #c77d0a;
+  --format-json-border:    rgba(217,115,13,0.16);
+
+  --format-geojson-bg:     rgba(8,145,178,0.06);
+  --format-geojson-text:   #0e7490;
+  --format-geojson-border: rgba(8,145,178,0.16);
+
+  --format-xlsx-bg:        rgba(5,150,105,0.06);
+  --format-xlsx-text:      #047857;
+  --format-xlsx-border:    rgba(5,150,105,0.16);
+
+  --format-tsv-bg:         rgba(101,163,13,0.06);
+  --format-tsv-text:       #4d7c0f;
+  --format-tsv-border:     rgba(101,163,13,0.16);
+
+  --format-default-bg:     rgba(120,119,116,0.06);
+  --format-default-text:   #787774;
+  --format-default-border: rgba(120,119,116,0.16);
+
+  /* Terminal block (fixed, intentionally dark in both themes) */
+  --color-terminal-bg:     #191919;
+  --color-terminal-text:   #e3e3e0;
+  --color-terminal-muted:  #9b9a97;
+  --color-terminal-accent: #6ab0f3;
+}
+
+/* ─── Dark ───────────────────────────────────────────────────────────────── */
+[data-theme="dark"] {
+  --color-bg:             #191919;
+  --color-surface:        #202020;
+  --color-surface-raised: #2a2a2a;
+  --color-surface-alpha:  rgba(25,25,25,0.92);
+  --color-border:         #363636;
+  --color-border-hover:   #4a4a4a;
+
+  --color-text:           #e3e3e0;
+  --color-text-muted:     #9b9a97;
+  --color-text-subtle:    #5a5a58;
+
+  --color-accent:         #529cca;
+  --color-accent-hover:   #6bb5e0;
+  --color-accent-bg:      rgba(82,156,202,0.1);
+  --color-accent-text:    #6bb5e0;
+
+  --color-error:          #e06c75;
+
+  /* Format badge tokens — dark */
+  --format-csv-bg:         rgba(74,222,128,0.08);
+  --format-csv-text:       #55b87a;
+  --format-csv-border:     rgba(74,222,128,0.16);
+
+  --format-parquet-bg:     rgba(180,160,240,0.08);
+  --format-parquet-text:   #b4a0f0;
+  --format-parquet-border: rgba(180,160,240,0.16);
+
+  --format-json-bg:        rgba(240,180,80,0.08);
+  --format-json-text:      #e0b050;
+  --format-json-border:    rgba(240,180,80,0.16);
+
+  --format-geojson-bg:     rgba(34,211,238,0.08);
+  --format-geojson-text:   #50c0d8;
+  --format-geojson-border: rgba(34,211,238,0.16);
+
+  --format-xlsx-bg:        rgba(52,211,153,0.08);
+  --format-xlsx-text:      #50b890;
+  --format-xlsx-border:    rgba(52,211,153,0.16);
+
+  --format-tsv-bg:         rgba(163,230,53,0.08);
+  --format-tsv-text:       #a0c850;
+  --format-tsv-border:     rgba(163,230,53,0.16);
+
+  --format-default-bg:     rgba(155,154,151,0.08);
+  --format-default-text:   #9b9a97;
+  --format-default-border: rgba(155,154,151,0.16);
+
+  /* Terminal block — slightly lighter in dark mode for contrast */
+  --color-terminal-bg:     #111111;
+  --color-terminal-text:   #e3e3e0;
+  --color-terminal-muted:  #666;
+  --color-terminal-accent: #6ab0f3;
+}
+
+/* ─── Base ───────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+a { text-decoration: none; color: inherit; }
+
+/* ─── Scrollbar ──────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-hover);
+  border-radius: 3px;
+}

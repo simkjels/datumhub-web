@@ -44,3 +44,21 @@ export interface UserProfile {
   package_count: number
   packages: Package[]
 }
+
+export interface PublisherProfile {
+  publisher: string
+  package_count: number
+  packages: Package[]
+}
+
+export interface NamespaceData {
+  publisher: string
+  namespace: string
+  packages: Package[]
+}
+
+export interface SiteStats {
+  datasets: number
+  publishers: number
+  sources: number
+}

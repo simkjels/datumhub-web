@@ -1,46 +1,103 @@
+"use client";
+
 import Link from "next/link";
-import { fmtVersion } from "@/lib/api";
+import { fmtVersion, fmtSize } from "@/lib/api";
 import type { Package } from "@/lib/types";
+import { FormatBadge } from "./FormatBadge";
+import { useState } from "react";
 
 export default function DatasetCard({ pkg }: { pkg: Package }) {
   const [publisher, namespace, dataset] = pkg.id.split("/");
   const href = `/${publisher}/${namespace}/${dataset}`;
+  const totalSize = pkg.sources.reduce((s, src) => s + (src.size ?? 0), 0);
+  const formats = [...new Set(pkg.sources.map((s) => s.format.toLowerCase()))];
+  const [hovered, setHovered] = useState(false);
 
   return (
-    <Link
-      href={href}
-      className="group block bg-white border border-slate-200 rounded-xl p-5 hover:border-blue-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-150"
+    <div
+      className="group relative flex flex-col rounded-lg p-4 transition-all duration-150"
+      style={{
+        backgroundColor: "var(--color-surface)",
+        border: `1px solid ${hovered ? "var(--color-border-hover)" : "var(--color-border)"}`,
+        boxShadow: hovered ? "0 4px 16px rgba(0,0,0,0.07)" : "0 1px 2px rgba(0,0,0,0.04)",
+        transform: hovered ? "translateY(-1px)" : undefined,
+      }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
-      <p className="font-mono text-xs text-blue-600 mb-1.5 truncate">{pkg.id}</p>
-      <h3 className="font-semibold text-slate-900 text-[0.9375rem] mb-1 leading-snug group-hover:text-blue-700 transition-colors">
+      {/* Main click target — stretched link behind content */}
+      <Link href={href} className="absolute inset-0 rounded-lg" aria-label={pkg.title} />
+
+      {/* Breadcrumb */}
+      <p className="relative z-10 text-[10px] font-mono mb-2 leading-none flex items-center gap-0.5" style={{ color: "var(--color-text-subtle)" }}>
+        <Link
+          href={`/${publisher}`}
+          className="transition-colors hover:underline hover:text-[var(--color-accent)]"
+          style={{ color: "var(--color-text-subtle)" }}
+        >
+          {publisher}
+        </Link>
+        <span className="mx-0.5">/</span>
+        <Link
+          href={`/${publisher}/${namespace}`}
+          className="transition-colors hover:underline hover:text-[var(--color-accent)]"
+          style={{ color: "var(--color-text-subtle)" }}
+        >
+          {namespace}
+        </Link>
+        <span className="mx-0.5">/</span>
+        <span style={{ color: "var(--color-text-muted)" }}>{dataset}</span>
+      </p>
+
+      {/* Title */}
+      <h3
+        className="relative z-10 font-semibold text-sm leading-snug mb-1.5 line-clamp-1 transition-colors group-hover:opacity-80"
+        style={{ color: "var(--color-text)" }}
+      >
         {pkg.title}
       </h3>
-      {pkg.description && (
-        <p className="text-sm text-slate-500 mb-3 line-clamp-2 leading-relaxed">
+
+      {/* Description */}
+      {pkg.description ? (
+        <p
+          className="relative z-10 text-xs line-clamp-2 leading-relaxed mb-auto"
+          style={{ color: "var(--color-text-muted)" }}
+        >
           {pkg.description}
         </p>
+      ) : (
+        <div className="flex-1" />
       )}
-      <div className="flex items-center gap-2 text-xs text-slate-400 flex-wrap">
-        <span>{pkg.publisher.name}</span>
-        <span>·</span>
-        <span>{fmtVersion(pkg.version)}</span>
-        <span>·</span>
-        <span>
-          {pkg.sources.length} source{pkg.sources.length !== 1 ? "s" : ""}
-        </span>
+
+      {/* Footer */}
+      <div
+        className="relative z-10 flex items-center gap-1.5 flex-wrap mt-3 pt-3"
+        style={{ borderTop: "1px solid var(--color-border)" }}
+      >
+        {formats.map((f) => (
+          <FormatBadge key={f} format={f} />
+        ))}
+        <div className="ml-auto flex items-center gap-2 text-[10px] font-mono" style={{ color: "var(--color-text-subtle)" }}>
+          {totalSize > 0 && <span>{fmtSize(totalSize)}</span>}
+          <span>{fmtVersion(pkg.version)}</span>
+        </div>
       </div>
+
+      {/* Tags */}
       {pkg.tags && pkg.tags.length > 0 && (
-        <div className="flex gap-1.5 flex-wrap mt-3">
+        <div className="relative z-10 mt-2 flex gap-2 flex-wrap">
           {pkg.tags.slice(0, 4).map((tag) => (
-            <span
+            <Link
               key={tag}
-              className="inline-block bg-blue-50 text-blue-700 text-[0.6875rem] font-medium px-2 py-0.5 rounded-full border border-blue-100"
+              href={`/tags/${encodeURIComponent(tag)}`}
+              className="text-[10px] transition-colors hover:underline"
+              style={{ color: "var(--color-accent)" }}
             >
-              {tag}
-            </span>
+              #{tag}
+            </Link>
           ))}
         </div>
       )}
-    </Link>
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-import type { Package, PackageList, PackageVersionList, UserProfile } from "@/lib/types";
+import type { Package, PackageList, PackageVersionList, UserProfile, PublisherProfile, NamespaceData, SiteStats } from "@/lib/types";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "https://datumhub.org";
 
@@ -18,10 +18,27 @@ async function apiFetch<T>(path: string, opts?: RequestInit): Promise<T> {
 // Packages
 // ---------------------------------------------------------------------------
 
-export function listPackages(q = "", limit = 20, offset = 0): Promise<PackageList> {
+export function listPackages(q = "", limit = 20, offset = 0, tag = ""): Promise<PackageList> {
   const p = new URLSearchParams({ limit: String(limit), offset: String(offset) });
   if (q) p.set("q", q);
+  if (tag) p.set("tag", tag);
   return apiFetch<PackageList>(`/api/v1/packages?${p}`, { cache: "no-store" });
+}
+
+export function listByTag(tag: string, limit = 18, offset = 0): Promise<PackageList> {
+  return listPackages("", limit, offset, tag);
+}
+
+export function getPublisher(publisher: string): Promise<PublisherProfile> {
+  return apiFetch<PublisherProfile>(`/api/v1/publishers/${publisher}`, { cache: "no-store" });
+}
+
+export function getNamespace(publisher: string, namespace: string): Promise<NamespaceData> {
+  return apiFetch<NamespaceData>(`/api/v1/publishers/${publisher}/namespaces/${namespace}`, { cache: "no-store" });
+}
+
+export function getStats(): Promise<SiteStats> {
+  return apiFetch<SiteStats>("/api/v1/stats", { next: { revalidate: 300 } });
 }
 
 export function getPackageVersions(

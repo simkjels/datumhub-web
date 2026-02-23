@@ -3,6 +3,15 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useTransition } from "react";
 
+function SearchIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+      <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M10.5 10.5L13.5 13.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export default function SearchBar({ defaultValue = "" }: { defaultValue?: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -18,23 +27,44 @@ export default function SearchBar({ defaultValue = "" }: { defaultValue?: string
     } else {
       params.delete("q");
     }
+    params.delete("offset");
     startTransition(() => router.push(`/?${params}`));
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex gap-2 max-w-lg mx-auto">
-      <input
-        ref={inputRef}
-        defaultValue={defaultValue}
-        type="text"
-        placeholder="Search datasets, publishers, tags…"
-        className="flex-1 px-4 py-2.5 border border-slate-300 rounded-lg text-sm bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
-        autoFocus
-      />
+    <form onSubmit={handleSubmit} className="flex items-center gap-2 w-full max-w-sm mx-auto">
+      <div className="relative flex-1">
+        <span
+          className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+          style={{ color: "var(--color-text-subtle)" }}
+        >
+          <SearchIcon />
+        </span>
+        <input
+          ref={inputRef}
+          defaultValue={defaultValue}
+          type="text"
+          placeholder="Search datasets…"
+          autoFocus={!!defaultValue}
+          className="w-full pl-8 pr-3 py-2 rounded-lg text-sm outline-none transition-all"
+          style={{
+            backgroundColor: "var(--color-surface)",
+            border: "1px solid var(--color-border)",
+            color: "var(--color-text)",
+          }}
+          onFocus={(e) => (e.currentTarget.style.borderColor = "var(--color-accent)")}
+          onBlur={(e) => (e.currentTarget.style.borderColor = "var(--color-border)")}
+        />
+      </div>
       <button
         type="submit"
         disabled={isPending}
-        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white rounded-lg text-sm font-medium transition-colors cursor-pointer"
+        className="shrink-0 px-4 py-2 rounded-lg text-sm font-medium transition-opacity cursor-pointer"
+        style={{
+          backgroundColor: "var(--color-accent)",
+          color: "#ffffff",
+          opacity: isPending ? 0.6 : 1,
+        }}
       >
         {isPending ? "…" : "Search"}
       </button>
